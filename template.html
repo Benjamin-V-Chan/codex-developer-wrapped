@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Codex Developer Wrapped __YEAR__</title>
+<style>
+:root{--ink:#f4f4ee;--bg:#111412;--green:#10a37f;--muted:#a9b8af;--panel:#1e2722;--line:#35463d;--c0:#26362e;--c1:#235545;--c2:#208368;--c3:#10a37f;--c4:#9be8be;font-family:Arial,Helvetica,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+*{box-sizing:border-box;min-width:0}body{margin:0;height:100svh;display:flex;flex-direction:column}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid var(--ink);outline-offset:4px}button:disabled{opacity:.3;cursor:default}
+header{display:flex;justify-content:space-between;align-items:center;padding:20px 4vw;gap:16px;letter-spacing:.02em}header b{font-size:14px}header span{font-size:12px;color:var(--muted)}
+#deck{display:flex;flex:1;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;position:relative;padding:32px max(5vw,24px);display:flex;flex-direction:column;justify-content:safe center;gap:22px}
+.slide:nth-child(odd){background:var(--green);color:var(--bg)}.slide:nth-child(odd) .muted{color:#103e31}.slide:nth-child(odd) .eyebrow{color:#0a372b}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0}.kicker{font-size:clamp(19px,2.7vw,30px);margin:0;max-width:42ch;line-height:1.25}
+h1,h2,p{margin:0}h2{font-size:clamp(30px,4.5vw,60px);line-height:1.04;letter-spacing:-.045em;max-width:24ch}.big{font-size:clamp(38px,10.5vw,148px);line-height:1;letter-spacing:-.065em;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.count-label{font-size:clamp(24px,4vw,50px);font-weight:700;letter-spacing:-.03em;margin-top:-15px}
+.stats{display:flex;flex-wrap:wrap;gap:20px 32px;max-width:1100px}.stat{font-size:12px;line-height:1.5}.stat b{display:block;font-size:clamp(23px,3vw,37px);letter-spacing:-.04em;font-weight:750}.note{font-size:12px;line-height:1.55;max-width:95ch}.muted{color:var(--muted)}
+.comparison{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:1000px}.comparison>div{padding:18px 22px;border:1px solid var(--line);border-radius:14px;background:var(--panel);font-size:13px;color:var(--muted)}.comparison b{display:block;color:var(--green);font-size:clamp(27px,3.5vw,45px);letter-spacing:-.04em;margin-bottom:4px}
+.heat-wrap{width:100%;max-width:1300px}.heat-months{height:23px;position:relative;font-size:11px}.heat-months span{position:absolute;white-space:nowrap}.heat{width:100%;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,min(34px,calc((100vw - 12vw)/var(--weeks))));grid-template-columns:repeat(var(--weeks),minmax(0,1fr));gap:clamp(1px,.25vw,4px)}
+.heat i{border-radius:3px;background:var(--c0);opacity:0;transform:scale(.2);transition:transform .45s,opacity .45s;transition-delay:var(--delay)}.seen .heat i{opacity:1;transform:scale(1)}[data-l="1"]{background:var(--c1)!important}[data-l="2"]{background:var(--c2)!important}[data-l="3"]{background:var(--c3)!important}[data-l="4"]{background:var(--c4)!important}
+.legend{display:flex;align-items:center;gap:4px;font-size:11px;margin-top:12px}.legend i{height:11px;width:11px;border-radius:2px;background:var(--c0)}
+.bars{display:grid;gap:9px;max-width:1100px;width:100%}.bar{display:grid;grid-template-columns:minmax(80px,190px) 1fr minmax(55px,auto);gap:16px;align-items:center;font-size:13px}.bar .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bar .track{height:24px;background:#a9b8af18;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);width:var(--w);transform:scaleX(0);transform-origin:left;transition:transform .85s cubic-bezier(.2,.8,.2,1)}.slide:nth-child(odd) .bar i{background:var(--bg)}.seen .bar i{transform:scaleX(1)}.bar .value{font-variant-numeric:tabular-nums;text-align:right}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);align-items:end;height:200px;gap:clamp(2px,.6vw,8px);max-width:1100px;width:100%;border-bottom:1px solid var(--line)}.hours div{height:var(--h);background:#63766a;border-radius:5px 5px 0 0;transform:scaleY(0);transform-origin:bottom;transition:transform .9s}.hours .peak{background:var(--green)}.seen .hours div{transform:scaleY(1)}.hour-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);max-width:1100px;margin-top:-12px}
+.quote{font-size:clamp(42px,7vw,100px);line-height:1.02;letter-spacing:-.055em;font-weight:800;overflow-wrap:anywhere;max-width:20ch}.chips{display:flex;flex-wrap:wrap;gap:8px;max-width:1000px}.chips span{padding:7px 13px;border:1px solid #11141260;border-radius:999px;font-size:13px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 4vw}nav>button,.actions button{border:1px solid var(--line);border-radius:999px;background:var(--ink);color:var(--bg);padding:11px 21px;min-height:44px;font-size:14px;font-weight:700}.ghost{background:transparent!important;color:var(--ink)!important}.dots{display:flex;gap:8px}.dots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#46584c}.dots button[aria-current="step"]{background:var(--green);transform:scale(1.3)}
+#cardSlide{background:var(--bg);align-items:center;padding:24px}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center}.actions span{font-size:12px;min-height:18px}.card{width:min(540px,100%);aspect-ratio:4/5;display:block;flex-shrink:0;border-radius:20px;background:var(--bg)}
+body.card-only{width:540px;height:675px;overflow:hidden}body.card-only header,body.card-only nav,body.card-only .slide:not(#cardSlide),body.card-only #cardSlide>:not(#card){display:none}body.card-only #deck{display:block;overflow:hidden;flex:none}body.card-only #cardSlide{padding:0;display:block;overflow:hidden;width:540px;height:675px}body.card-only .card{width:540px;height:675px;border-radius:0}
+@media(max-width:600px){header{padding:14px 20px}header span{display:none}.slide{padding:24px 20px;gap:19px}.big{font-size:clamp(36px,10.5vw,64px)}.stats{gap:14px 22px}.stat b{font-size:25px}.comparison>div{padding:14px}.bar{grid-template-columns:minmax(70px,110px) 1fr auto;gap:9px;font-size:11px}.bar .track{height:19px}.hours{height:170px}nav{padding:12px 20px}.dots{gap:6px}.dots button{width:7px;height:7px}nav>button{padding:10px 16px}#cardSlide{padding:20px}.card{border-radius:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}.heat i{opacity:1;transform:none}}
+@media print{body{height:auto}header,nav,.actions{display:none}#deck{display:block}.slide{break-after:page;min-height:95vh}.heat i{opacity:1;transform:none}.bar i,.hours div{transform:none}}
+</style>
+</head>
+<body>
+<header><b>Codex Developer Wrapped / __YEAR__</b><span id="range">Your year, locally.</span></header>
+<main id="deck" aria-label="Your developer Wrapped">
+<section class="slide" aria-label="Total tokens">
+  <p class="eyebrow">01 / A year of building</p>
+  <h1 class="kicker">In __YEAR__ you and Codex went through…</h1>
+  <div class="big" id="total">0</div><p class="count-label">tokens.</p>
+  <div class="stats" id="totals"></div>
+</section>
+<section class="slide" aria-label="Text comparisons">
+  <p class="eyebrow">02 / Put that into perspective</p>
+  <p class="kicker">You and Codex worked through</p><div class="big" id="series"></div>
+  <p class="kicker">complete Harry Potter series worth of text.</p>
+  <div class="comparison" id="comparisons"></div>
+  <p class="note muted">Comparisons use fresh tokens at 0.75 words/token. Fresh includes output, uncached input, and cache writes. Series: 1,084,170 words; Sorcerer’s Stone: 76,944 words; English Wikipedia: 4.5 billion words. “The entire internet” is shorthand for a comparison against FineWeb’s 15-trillion-token public-web crawl; the internet has no fixed, measured token total. Reading time uses output at 250 words/minute; output may include reasoning.</p>
+</section>
+<section class="slide" aria-label="Daily heatmap">
+  <p class="eyebrow">03 / Small steps, every day</p><h2>Your year, mapped.</h2>
+  <div class="heat-wrap"><div id="heatMonths" class="heat-months"></div><div id="heat" class="heat" role="img" aria-label="Daily activity; hover a cell for its date and token count"></div><div class="legend">Less <i></i><i data-l="1"></i><i data-l="2"></i><i data-l="3"></i><i data-l="4"></i> More</div></div>
+  <div class="stats" id="dailyStats"></div>
+</section>
+<section class="slide" aria-label="Monthly tokens">
+  <p class="eyebrow">04 / You were on a roll</p><h2 id="monthTitle"></h2><div class="bars" id="months"></div>
+</section>
+<section class="slide" aria-label="Top projects">
+  <p class="eyebrow">05 / The things you built</p><h2>Your biggest projects.</h2><div class="bars" id="projects"></div><p class="note" id="projectNote"></p>
+</section>
+<section class="slide" aria-label="Peak hour">
+  <p class="eyebrow">06 / Your own rhythm</p><h2 id="hourTitle"></h2><div class="hours" id="hours"></div>
+  <div class="hour-labels"><span>12am</span><span>6am</span><span>12pm</span><span>6pm</span><span>11pm</span></div>
+  <p class="kicker" id="late"></p><p class="note muted">Local time. Hours are weighted by tokens. “After 10pm” means 22:00–23:59.</p>
+</section>
+<section class="slide" aria-label="Catchphrase">
+  <p class="eyebrow">07 / You said it best</p><div class="quote" id="quote"></div><p class="kicker" id="quoteCount"></p><div class="chips" id="phrases"></div>
+  <p class="note">From typed prompts. Context wrappers and pastes over 1,500 characters are left out of phrase analysis.</p>
+</section>
+<section class="slide" aria-label="Model lineup">
+  <p class="eyebrow">08 / Your collaborators</p><h2>Your model lineup.</h2><div class="bars" id="models"></div><p class="note muted">Share of tokens, including cached input. Unknown model labels stay unknown.</p>
+</section>
+<section class="slide" id="cardSlide" aria-label="Share card">
+  <div class="actions"><button id="share">Share</button><button id="download" class="ghost">Download image</button><span id="shareStatus" role="status" aria-live="polite"></span></div>
+  <canvas id="card" class="card" width="1080" height="1350" role="img" aria-label="Your Codex Developer Wrapped share card">Your Wrapped card. Use Download image to save it.</canvas>
+</section>
+</main>
+<nav aria-label="Slide navigation"><button id="back" class="ghost">Back</button><div class="dots" id="dots"></div><button id="next">Next</button></nav>
+<script>
+'use strict';
+const D=__DATA__;
+const $=id=>document.getElementById(id), reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const exact=n=>Math.round(n).toLocaleString('en-US');
+const compact=n=>n>=1e12?(n/1e12).toFixed(1)+'T':n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':exact(n);
+const token=n=>compact(n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shortMonths=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthName=s=>new Date(Number(s.slice(0,4)),Number(s.slice(5,7))-1,1).toLocaleString('en-US',{month:'long'});
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const dayKey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const nice=s=>pd(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:D.year?undefined:'numeric'});
+const h12=h=>(h%12||12)+(h<12?'am':'pm');
+const t=D.totals,fresh=t.input+t.cache_write+t.output;
+const months=Object.entries(D.months),topMonth=months.reduce((a,b)=>b[1]>a[1]?b:a,months[0]);
+const bestDay=Object.entries(D.days).reduce((a,b)=>b[1]>a[1]?b:a,[D.first,0]);
+const hours=Array.from({length:24},(_,h)=>D.hours[h]||0),maxHour=Math.max(...hours),peak=hours.indexOf(maxHour);
+const phrase=D.top_phrases[0]||['Keep building',0];
+const stats=(id,rows)=>$(id).innerHTML=rows.map(([label,value])=>`<div class="stat"><b>${esc(value)}</b>${esc(label)}</div>`).join('');
+$('range').textContent=`${nice(D.first)} – ${nice(D.last)} · local only`;
+stats('totals',[...(D.plan?[['Plan',D.plan]]:[]),['Output',token(t.output)],['Fresh input + cache writes',token(t.input+t.cache_write)],['Cached input',compact(t.cache_read)],['Sessions',exact(D.n_sessions)],['Prompts',exact(D.n_prompts)]]);
+const decimal=(n,places=2)=>n.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});
+const smallRatio=n=>decimal(n,n>0&&n<.01?Math.min(12,2-Math.floor(Math.log10(n))):2);
+$('series').textContent=decimal(fresh/(1084170/.75));
+$('comparisons').innerHTML=[[smallRatio(fresh*.75/4.5e9),'times English Wikipedia'],[smallRatio(fresh/15e12*100)+'%','of the entire internet'],[decimal(fresh*.75/76944),'copies of Harry Potter and the Sorcerer’s Stone'],[decimal(t.output*.75/250/1440),'days to read the output nonstop at 250 wpm']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+// Sunday-first heatmap, padded to complete weeks; date arithmetic stays in local time.
+const start=pd(D.first),end=pd(D.last);start.setDate(start.getDate()-start.getDay());end.setDate(end.getDate()+6-end.getDay());
+const cells=[],monthLabels=[];let previousMonth='';
+for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
+ const key=dayKey(d),value=D.days[key]||0;
+ const active=key>=D.first&&key<=D.last,level=value?Math.min(4,1+Math.floor(Math.sqrt(value/Math.max(1,bestDay[1]))*3)):0;
+ const index=cells.length;
+ cells.push({key,value,level,active});
+ if(d.getDay()===0&&key.slice(0,7)!==previousMonth){monthLabels.push([index/7,shortMonths[d.getMonth()]+(D.year?'':' '+d.getFullYear())]);previousMonth=key.slice(0,7)}
+}
+const weeks=cells.length/7;
+$('heat').style.setProperty('--weeks',weeks);
+$('heat').innerHTML=cells.map((c,i)=>`<i data-l="${c.level}" title="${c.key}: ${token(c.value)} tokens" style="--delay:${Math.min(i*2,850)}ms;${c.active?'':'visibility:hidden'}"></i>`).join('');
+$('heatMonths').innerHTML=monthLabels.filter((x,i,a)=>i===0||x[0]-a[i-1][0]>2).map(([w,label])=>`<span style="left:${w/weeks*100}%">${label}</span>`).join('');
+stats('dailyStats',[['Active days',exact(D.active_days)],['Longest streak',exact(D.streak)+' days'],['Biggest day',nice(bestDay[0])+' · '+token(bestDay[1])]]);
+function bars(id,rows,labels=x=>x){
+ if(!rows.length){$(id).textContent='No data available for this view.';return}
+ const max=Math.max(1,...rows.map(x=>x[1]));
+ $(id).innerHTML=rows.map(([key,value])=>`<div class="bar" title="${esc(labels(key))}: ${exact(value)} tokens"><span class="name">${esc(labels(key))}</span><span class="track"><i style="--w:${value/max*100}%"></i></span><span class="value">${token(value)}</span></div>`).join('');
+}
+$('monthTitle').textContent=monthName(topMonth[0])+' was your biggest month.';
+bars('months',months,key=>monthName(key)+(D.year?'':' '+key.slice(0,4)));
+bars('projects',D.projects);
+$('projectNote').textContent=D.projects.length?'Working-directory names; Git worktrees are folded into their repository.':'No eligible project directories found. Home and scratch directories are excluded.';
+$('hourTitle').textContent=`Your peak hour: ${h12(peak)}.`;
+$('hours').innerHTML=hours.map((value,h)=>`<div class="${h===peak?'peak':''}" style="--h:${maxHour?value/maxHour*100:0}%" title="${h12(h)}: ${token(value)} tokens"></div>`).join('');
+$('late').textContent=`${Math.round((hours[22]+hours[23])/Math.max(1,D.total)*100)}% after 10pm.`;
+$('quote').textContent=D.top_phrases.length?'“'+phrase[0]+'”':'Your next catchphrase awaits.';
+$('quoteCount').textContent=D.top_phrases.length?`You typed it ${exact(phrase[1])} times.`:'No short typed prompts in this period.';
+$('phrases').innerHTML=D.top_phrases.slice(1).map(([p,n])=>`<span>“${esc(p)}” ×${exact(n)}</span>`).join('')+D.top_words.map(([w,n])=>`<span>${esc(w)} ×${exact(n)}</span>`).join('');
+bars('models',D.models);
+// A native canvas is both the displayed card and its PNG. No CDN, rasterizer, or upload.
+function drawCard(){
+ const canvas=$('card'),ctx=canvas.getContext('2d');ctx.scale(2,2);
+ const W=540,ink='#f4f4ee',muted='#a9b8af',green='#10a37f',bg='#111412';
+ ctx.fillStyle=bg;ctx.fillRect(0,0,W,675);
+ ctx.fillStyle=green;ctx.fillRect(0,0,W,9);
+ const text=(s,x,y,size,color=ink,weight=400)=>{ctx.fillStyle=color;ctx.font=`${weight} ${size}px Arial, Helvetica, sans-serif`;ctx.fillText(s,x,y)};
+ const fitted=(s,x,y,size,width,color=ink,weight=700)=>{ctx.font=`${weight} ${size}px Arial`;while(ctx.measureText(s).width>width&&size>10){size--;ctx.font=`${weight} ${size}px Arial`}text(s,x,y,size,color,weight)};
+ text('Codex',30,49,20,ink,700);text('DEVELOPER WRAPPED',30,72,11,muted,700);
+ ctx.textAlign='right';text('__YEAR__',510,49,20,green,700);ctx.textAlign='left';
+ fitted(exact(D.total),28,143,61,484);text('TOKENS',31,166,11,green,700);
+ fitted(`${compact(t.cache_read)} re-reading context · ${token(fresh)} fresh`,30,194,14,480,muted,400);
+ const colors=['#26362e','#235545','#208368','#10a37f','#9be8be'];
+ const gap=weeks>70?1:2,cw=(480-(weeks-1)*gap)/weeks,ch=Math.min(13,cw),heatHeight=7*ch+6*gap;
+ const top=220+(105-heatHeight)/2;
+ cells.forEach((c,i)=>{ctx.fillStyle=colors[c.level];if(c.active)ctx.fillRect(30+Math.floor(i/7)*(cw+gap),top+(i%7)*(ch+gap),Math.max(.2,cw),ch)});
+ ctx.strokeStyle='#35463d';ctx.beginPath();ctx.moveTo(30,348);ctx.lineTo(510,348);ctx.stroke();
+ [[exact(D.active_days),'active days',30,385],[exact(D.streak)+' days','longest streak',285,385],[monthName(topMonth[0]),'biggest month',30,448],[h12(peak),'peak hour',285,448]].forEach(([v,l,x,y])=>{fitted(v,x,y,27,225);text(l,x,y+20,12,muted)});
+ text('MY CATCHPHRASE',30,513,10,muted,700);
+ const quote=D.top_phrases.length?'“'+phrase[0]+'”':'Keep building.';
+ // Two lines at most; even unusually long words fit inside the card.
+ ctx.font='700 31px Arial';let lines=[''];
+ for(const word of quote.split(' ')){const last=lines.length-1,trial=(lines[last]+' '+word).trim();if(ctx.measureText(trial).width>480&&lines[last]&&lines.length<2)lines.push(word);else lines[last]=trial}
+ lines.slice(0,2).forEach((line,i)=>fitted(line,30,549+i*34,31,480,green));
+ ctx.strokeStyle='#35463d';ctx.beginPath();ctx.moveTo(30,611);ctx.lineTo(510,611);ctx.stroke();
+ const footer=[...(D.plan?[D.plan+' plan']:[]),exact(D.n_sessions)+' sessions',exact(D.n_prompts)+' prompts'].join(' · ');
+ fitted(footer,30,637,12,480,muted,400);
+ text(token(t.output)+' tokens written',30,657,12,muted);
+ canvas.setAttribute('aria-label',`Codex Developer Wrapped __YEAR__: ${exact(D.total)} tokens; ${D.active_days} active days; ${D.streak}-day streak; ${monthName(topMonth[0])} biggest month; peak ${h12(peak)}; ${quote}.`);
+}
+drawCard();
+const png=()=>new Promise((resolve,reject)=>$('card').toBlob(b=>b?resolve(b):reject(Error('PNG unavailable')),'image/png'));
+const filename='codex-developer-wrapped-__YEAR__.png';
+function download(blob){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),3000)}
+$('download').onclick=async()=>{try{download(await png());$('shareStatus').textContent='Image downloaded.'}catch(e){$('shareStatus').textContent='Could not create image. Try a screenshot.'}};
+$('share').onclick=async()=>{
+ const status=$('shareStatus');
+ try{
+  const blob=await png(),file=new File([blob],filename,{type:'image/png'});
+  if(navigator.canShare?.({files:[file]})){
+   try{await navigator.share({files:[file],title:'My Codex Developer Wrapped __YEAR__'});status.textContent='Shared.';return}catch(e){if(e.name==='AbortError'){status.textContent='';return}}
+  }
+  try{if(!navigator.clipboard?.write||!window.ClipboardItem)throw Error('Clipboard unavailable');await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);status.textContent='Image copied.'}
+  catch(e){download(blob);status.textContent='Image downloaded.'}
+ }catch(e){status.textContent='Could not create image. Try Download image.'}
+};
+if(location.hash==='#card')document.body.classList.add('card-only');
+const deck=$('deck'),slides=[...deck.children];let current=0,counted=false;
+$('dots').innerHTML=slides.map((s,i)=>`<button aria-label="Go to slide ${i+1}: ${esc(s.getAttribute('aria-label'))}"></button>`).join('');
+const dots=[...$('dots').children];
+function count(){if(counted)return;counted=true;const start=performance.now(),duration=reduced?0:1400;
+ const frame=now=>{const p=duration?Math.min(1,(now-start)/duration):1;$('total').textContent=exact(D.total*(1-(1-p)**3));if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame)}
+function update(index){current=index;slides[index].classList.add('seen');dots.forEach((d,i)=>{if(i===index)d.setAttribute('aria-current','step');else d.removeAttribute('aria-current')});$('back').disabled=index===0;$('next').textContent=index===slides.length-1?'Start over':'Next';if(index===0)count()}
+function go(index){index=Math.max(0,Math.min(slides.length-1,index));deck.scrollTo({left:slides[index].offsetLeft,behavior:reduced?'instant':'smooth'})}
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.55)update(slides.indexOf(e.target))}),{root:deck,threshold:[.55]});slides.forEach(s=>observer.observe(s));
+$('back').onclick=()=>go(current-1);$('next').onclick=()=>go(current===slides.length-1?0:current+1);dots.forEach((dot,i)=>dot.onclick=()=>go(i));
+addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();go(current+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(current-1)}});
+addEventListener('resize',()=>{if(location.hash!=='#card')deck.scrollTo({left:slides[current].offsetLeft,behavior:'instant'})});
+update(0);document.documentElement.dataset.ready='true';
+</script>
+</body>
+</html>

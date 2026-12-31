@@ -1,0 +1,7 @@
+out/
+venv/
+__pycache__/
+*.py[cod]
+*.zip
+conversations*.json
+.DS_Store
